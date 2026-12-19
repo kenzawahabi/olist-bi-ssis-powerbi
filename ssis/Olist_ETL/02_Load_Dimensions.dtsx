@@ -1,0 +1,389 @@
+﻿<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/19/2026 1:06:36 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DESKTOP-E8Q1A8H"
+  DTS:CreatorName="DESKTOP-E8Q1A8H\GR"
+  DTS:DTSID="{CCC4960F-1871-4721-B075-06CD0D989E87}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="02_Load_Dimensions"
+  DTS:PackageType="5"
+  DTS:VersionBuild="6"
+  DTS:VersionGUID="{26BD6FB4-373E-4BFC-9B7C-63E06FC97503}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+      DTS:ObjectName="DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=OlistDW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Trust Server Certificate=True;Application Name=SSIS-02_Load_Dimensions-{DEA87B12-9379-41AA-88A0-50DC90C82E80}localhost.OlistDW;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimCustomer"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{55FB2BEA-3BC4-4960-8900-03E7200EC69E}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimCustomer"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimCustomer (CustomerBK, CustomerUniqueId, ZipPrefix, GeoKey)&#xA;SELECT s.customer_id, s.customer_unique_id, s.customer_zip_code_prefix, g.GeoKey&#xA;FROM OlistStaging.dbo.stg_customers s&#xA;LEFT JOIN dbo.DimGeography g ON g.City = s.customer_city AND g.State = s.customer_state&#xA;WHERE NOT EXISTS (SELECT 1 FROM dbo.DimCustomer d WHERE d.CustomerBK = s.customer_id);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimGeography"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{03E9BAE7-B0E0-427A-AF98-5962EB30045C}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimGeography"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimGeography (City, State)&#xA;SELECT DISTINCT c.city, c.state&#xA;FROM (SELECT customer_city AS city, customer_state AS state FROM OlistStaging.dbo.stg_customers&#xA;      UNION&#xA;      SELECT seller_city, seller_state FROM OlistStaging.dbo.stg_sellers) c&#xA;WHERE NOT EXISTS (SELECT 1 FROM dbo.DimGeography g WHERE g.City = c.city AND g.State = c.state);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimOrderStatus"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{DE1B0A59-CCDA-4374-87A7-AB5833866583}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimOrderStatus"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimOrderStatus (OrderStatus)&#xA;SELECT DISTINCT o.order_status&#xA;FROM OlistStaging.dbo.stg_orders o&#xA;WHERE o.order_status IS NOT NULL&#xA;  AND NOT EXISTS (SELECT 1 FROM dbo.DimOrderStatus d WHERE d.OrderStatus = o.order_status);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimPaymentType"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{D6467541-7496-4A99-A0A6-022698560DD6}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimPaymentType"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimPaymentType (PaymentType)&#xA;SELECT DISTINCT p.payment_type&#xA;FROM OlistStaging.dbo.stg_payments p&#xA;WHERE p.payment_type IS NOT NULL&#xA;  AND NOT EXISTS (SELECT 1 FROM dbo.DimPaymentType d WHERE d.PaymentType = p.payment_type);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimProduct"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{5CDD2A7C-5509-4CAC-AAD0-31009214A010}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimProduct"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimProduct (ProductBK, CategoryPT, CategoryEN)&#xA;SELECT p.product_id,&#xA;       ISNULL(NULLIF(p.product_category_name,''), 'inconnu'),&#xA;       ISNULL(t.product_category_name_english, ISNULL(NULLIF(p.product_category_name,''), 'unknown'))&#xA;FROM OlistStaging.dbo.stg_products p&#xA;LEFT JOIN OlistStaging.dbo.stg_category_translation t&#xA;       ON t.product_category_name = p.product_category_name&#xA;WHERE NOT EXISTS (SELECT 1 FROM dbo.DimProduct d WHERE d.ProductBK = p.product_id);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Charger DimSeller"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{F8E7EC54-60E6-47E8-9175-4F4F7035CAD8}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Charger DimSeller"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{DEA87B12-9379-41AA-88A0-50DC90C82E80}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.DimSeller (SellerBK, ZipPrefix, GeoKey)&#xA;SELECT s.seller_id, s.seller_zip_code_prefix, g.GeoKey&#xA;FROM OlistStaging.dbo.stg_sellers s&#xA;LEFT JOIN dbo.DimGeography g ON g.City = s.seller_city AND g.State = s.seller_state&#xA;WHERE NOT EXISTS (SELECT 1 FROM dbo.DimSeller d WHERE d.SellerBK = s.seller_id);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte]"
+      DTS:CreationName=""
+      DTS:DTSID="{F0D5863D-AD85-4475-830C-66B473AE1E15}"
+      DTS:From="Package\Charger DimGeography"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte"
+      DTS:To="Package\Charger DimCustomer" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{3FDA3278-5358-40BD-8E68-523D5BF00F61}"
+      DTS:From="Package\Charger DimCustomer"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\Charger DimProduct" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{6969F18B-DFE2-4451-8F02-C550E368D54F}"
+      DTS:From="Package\Charger DimProduct"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\Charger DimSeller" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{7F57AF34-B393-417E-88D9-D126E8498D59}"
+      DTS:From="Package\Charger DimSeller"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 3"
+      DTS:To="Package\Charger DimPaymentType" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{A4C4E8EF-75F0-40E7-A96D-83ECE802C231}"
+      DTS:From="Package\Charger DimPaymentType"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 4"
+      DTS:To="Package\Charger DimOrderStatus" />
+  </DTS:PrecedenceConstraints>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--Cette section CDATA contient des informations sur la disposition du package. Elle comprend des informations telles que les coordonnées (x,y), la largeur et la hauteur.-->
+<!--Si vous modifiez manuellement cette section et commettez une erreur, vous pouvez la supprimer. -->
+<!--Le package pourra toujours se charger normalement, mais les informations de disposition précédente seront perdues et le concepteur réorganisera automatiquement les éléments sur l'aire de conception.-->
+<Objects
+  Version="8">
+  <!--Chaque nœud ci-dessous contiendra des propriétés qui n'affectent pas le comportement d'exécution.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="16" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="189.333333333334,42.6666666666667"
+          Id="Package\Charger DimGeography"
+          TopLeft="89.9999959766867,37.699998202324" />
+        <NodeLayout
+          Size="184,42.6666666666667"
+          Id="Package\Charger DimCustomer"
+          TopLeft="95.6249957252296,86.4499958777429" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Contrainte]"
+          TopLeft="89.9999959766867,59.0333315356573">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="5.62499974854289,48.749997675419"
+              Start="0,0"
+              End="-1.87500025145711,48.749997675419">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="-18.5,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-18.5,0"
+                    Point2="-22.5,0"
+                    Point3="-22.5,4" />
+                  <mssgle:LineSegment
+                    End="-22.5,44.749997675419" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-22.5,44.749997675419"
+                    Point2="-22.5,48.749997675419"
+                    Point3="-18.5,48.749997675419" />
+                  <mssgle:LineSegment
+                    End="-1.87500025145711,48.749997675419" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="174.666666666667,42.6666666666667"
+          Id="Package\Charger DimProduct"
+          TopLeft="94.9999957531692,135.199993553162" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Contrainte 1]"
+          TopLeft="279.62499572523,107.783329211076">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-9.95833330539369,48.7499976754189"
+              Start="0,0"
+              End="-2.45833330539369,48.7499976754189">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="18.5,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="18.5,0"
+                    Point2="22.5,0"
+                    Point3="22.5,4" />
+                  <mssgle:LineSegment
+                    End="22.5,44.7499976754189" />
+                  <mssgle:CubicBezierSegment
+                    Point1="22.5,44.7499976754189"
+                    Point2="22.5,48.7499976754189"
+                    Point3="18.5,48.7499976754189" />
+                  <mssgle:LineSegment
+                    End="-2.45833330539369,48.7499976754189" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="165.333333333334,42.6666666666667"
+          Id="Package\Charger DimSeller"
+          TopLeft="93.7499958090485,184.599991197586" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Contrainte 2]"
+          TopLeft="269.666662419836,162.311104664273">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-10.583333277454,43.6222198666468"
+              Start="0,0"
+              End="-3.08333327745396,43.6222198666468">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="18.5,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="18.5,0"
+                    Point2="22.5,0"
+                    Point3="22.5,4" />
+                  <mssgle:LineSegment
+                    End="22.5,39.6222198666468" />
+                  <mssgle:CubicBezierSegment
+                    Point1="22.5,39.6222198666468"
+                    Point2="22.5,43.6222198666468"
+                    Point3="18.5,43.6222198666468" />
+                  <mssgle:LineSegment
+                    End="-3.08333327745396,43.6222198666468" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="202.666666666667,42.6666666666667"
+          Id="Package\Charger DimPaymentType"
+          TopLeft="72.0312467799522,238.512489485145" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Contrainte 3]"
+          TopLeft="259.083329142382,211.711102308697">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="15.6145843042369,48.1347205097807"
+              Start="0,0"
+              End="23.1145843042369,48.1347205097807">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="34.1145843042369,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="34.1145843042369,0"
+                    Point2="38.1145843042369,0"
+                    Point3="38.1145843042369,4" />
+                  <mssgle:LineSegment
+                    End="38.1145843042369,44.1347205097807" />
+                  <mssgle:CubicBezierSegment
+                    Point1="38.1145843042369,44.1347205097807"
+                    Point2="38.1145843042369,48.1347205097807"
+                    Point3="34.1145843042369,48.1347205097807" />
+                  <mssgle:LineSegment
+                    End="23.1145843042369,48.1347205097807" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="194.666666666667,42.6666666666667"
+          Id="Package\Charger DimOrderStatus"
+          TopLeft="76.2499965913595,294.195823469361" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Contrainte 4]"
+          TopLeft="72.0312467799522,259.845822818478">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="4.21874981140732,55.683333984216"
+              Start="0,0"
+              End="-3.28125018859268,55.683333984216">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="-18.5,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-18.5,0"
+                    Point2="-22.5,0"
+                    Point3="-22.5,4" />
+                  <mssgle:LineSegment
+                    End="-22.5,51.683333984216" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-22.5,51.683333984216"
+                    Point2="-22.5,55.683333984216"
+                    Point3="-18.5,55.683333984216" />
+                  <mssgle:LineSegment
+                    End="-3.28125018859268,55.683333984216" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

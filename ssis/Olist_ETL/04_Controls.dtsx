@@ -1,0 +1,72 @@
+﻿<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/19/2026 1:49:59 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DESKTOP-E8Q1A8H"
+  DTS:CreatorName="DESKTOP-E8Q1A8H\GR"
+  DTS:DTSID="{D31E9535-26BB-499F-BBFA-82C9C1D55F9F}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="Package1"
+  DTS:PackageType="5"
+  DTS:VersionBuild="2"
+  DTS:VersionGUID="{A8D77FE6-ABEA-438D-A0B1-A5A75BD96188}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{D0E19985-EDEF-4FD3-AA05-5393EA84005D}"
+      DTS:ObjectName="DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=OlistDW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Trust Server Certificate=True;Application Name=SSIS-Package1-{D0E19985-EDEF-4FD3-AA05-5393EA84005D}localhost.OlistDW;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Contrôles de réconciliation"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tâche d'exécution de requêtes SQL"
+      DTS:DTSID="{744E2C1C-7E6C-4C6F-9E8B-B76B24471F95}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Contrôles de réconciliation"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{D0E19985-EDEF-4FD3-AA05-5393EA84005D}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.ControlLog (CheckName, SourceValue, DWValue, Status, RunDate)&#xA;SELECT CheckName, SourceValue, DWValue,&#xA;       CASE WHEN ABS(SourceValue - DWValue) &lt; 0.01 THEN 'OK' ELSE 'ERREUR' END,&#xA;       GETDATE()&#xA;FROM (VALUES&#xA; ('1 - Commandes avec articles',&#xA;   (SELECT CAST(COUNT(DISTINCT order_id) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_order_items),&#xA;   (SELECT CAST(COUNT(DISTINCT OrderBK) AS DECIMAL(18,2)) FROM dbo.FactSales)),&#xA; ('2 - Lignes d''articles',&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_order_items),&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.FactSales)),&#xA; ('3 - Chiffre d''affaires (prix)',&#xA;   (SELECT CAST(SUM(price) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_order_items),&#xA;   (SELECT CAST(SUM(Price) AS DECIMAL(18,2)) FROM dbo.FactSales)),&#xA; ('4 - Total des paiements',&#xA;   (SELECT CAST(SUM(payment_value) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_payments),&#xA;   (SELECT CAST(SUM(PaymentValue) AS DECIMAL(18,2)) FROM dbo.FactPayments)),&#xA; ('5 - Nombre d''avis',&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_reviews),&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.FactReviews)),&#xA; ('6 - Nombre de clients',&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM OlistStaging.dbo.stg_customers),&#xA;   (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.DimCustomer)),&#xA; ('7 - Cles orphelines (doit etre 0)',&#xA;   CAST(0 AS DECIMAL(18,2)),&#xA;   (SELECT CAST(&#xA;      (SELECT COUNT(*) FROM dbo.FactSales WHERE CustomerKey IS NULL OR ProductKey IS NULL OR SellerKey IS NULL OR DateKey IS NULL)&#xA;    + (SELECT COUNT(*) FROM dbo.FactPayments WHERE CustomerKey IS NULL OR PaymentTypeKey IS NULL)&#xA;    + (SELECT COUNT(*) FROM dbo.FactReviews WHERE CustomerKey IS NULL)&#xA;    AS DECIMAL(18,2))))&#xA;) v(CheckName, SourceValue, DWValue);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--Cette section CDATA contient des informations sur la disposition du package. Elle comprend des informations telles que les coordonnées (x,y), la largeur et la hauteur.-->
+<!--Si vous modifiez manuellement cette section et commettez une erreur, vous pouvez la supprimer. -->
+<!--Le package pourra toujours se charger normalement, mais les informations de disposition précédente seront perdues et le concepteur réorganisera automatiquement les éléments sur l'aire de conception.-->
+<Objects
+  Version="8">
+  <!--Chaque nœud ci-dessous contiendra des propriétés qui n'affectent pas le comportement d'exécution.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
+        <NodeLayout
+          Size="204,42.6666666666667"
+          Id="Package\Contrôles de réconciliation"
+          TopLeft="176.249992121011,47.4499977374077" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>
